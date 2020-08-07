@@ -20,7 +20,7 @@
  org-agenda-start-on-weekday nil
  org-agenda-start-with-follow-mode nil
  org-agenda-todo-ignore-deadlines (quote far)
- org-agenda-todo-ignore-scheduled "far"
+ org-agenda-todo-ignore-scheduled (quote far)
  org-enforce-todo-dependencies t
  org-want-todo-bindings t
  org-journal-time-prefix "** "
@@ -89,9 +89,6 @@
   ;; will add the new entry as a child entry.
   (goto-char (point-min)))
 
-;;(spacemacs/declare-prefix "aj" "journal")
-(spacemacs/set-leader-keys
-  "ajj" 'org-journal-new-entry)
 
 
 (setq org-capture-templates '(("t" "Todo [Outros]" entry
@@ -211,6 +208,10 @@
   (setq buffer-read-only t))
 
 (add-hook 'org-agenda-finalize-hook #'org-agenda-delete-empty-blocks)
+
+;;(spacemacs/declare-prefix "aj" "journal")
+(spacemacs/set-leader-keys
+  "ajj" 'org-journal-new-entry)
 
 (defun open-inbox-file ()
   (interactive)
