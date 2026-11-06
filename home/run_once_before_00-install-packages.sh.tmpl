@@ -17,8 +17,11 @@ case "{{ .chezmoi.os }}" in
     ;;
   linux)
     if [ -f /etc/arch-release ]; then
-      sudo pacman -Syu --noconfirm
-      sudo pacman -S --needed --noconfirm \
+      if command -v omarchy >/dev/null 2>&1; then
+        printf '%s\n' "Omarchy detected; skipping development package provisioning."
+      else
+        sudo pacman -Syu --noconfirm
+        sudo pacman -S --needed --noconfirm \
         fish \
         chezmoi \
         neovim \
@@ -40,16 +43,17 @@ case "{{ .chezmoi.os }}" in
         mise \
         zoxide
 
-      if ! command -v yay >/dev/null 2>&1; then
-        tmpdir="$(mktemp -d)"
-        git clone https://aur.archlinux.org/yay.git "$tmpdir/yay"
-        (cd "$tmpdir/yay" && makepkg -si --noconfirm)
-        rm -rf "$tmpdir"
-      fi
+        if ! command -v yay >/dev/null 2>&1; then
+          tmpdir="$(mktemp -d)"
+          git clone https://aur.archlinux.org/yay.git "$tmpdir/yay"
+          (cd "$tmpdir/yay" && makepkg -si --noconfirm)
+          rm -rf "$tmpdir"
+        fi
 
-      yay -S --needed --noconfirm ghostty-bin || true
-      yay -S --needed --noconfirm herdr-bin
-      yay -S --needed --noconfirm rtk-bin
+        yay -S --needed --noconfirm ghostty-bin || true
+        yay -S --needed --noconfirm herdr-bin
+        yay -S --needed --noconfirm rtk-bin
+      fi
     else
       printf '%s\n' "Unsupported Linux distribution. This dotfiles repo supports Arch Linux."
       exit 1

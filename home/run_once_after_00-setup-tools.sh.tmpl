@@ -11,6 +11,11 @@ if [ "$SOURCE_DIR" != "$DOTFILES_LINK" ]; then
   ln -sfn "$SOURCE_DIR" "$DOTFILES_LINK"
 fi
 
+if command -v omarchy >/dev/null 2>&1; then
+  printf '%s\n' "Omarchy detected; skipping development tool setup."
+  exit 0
+fi
+
 if [ ! -d "$HOME/.tmux" ]; then
   git clone https://github.com/gpakosz/.tmux.git "$HOME/.tmux"
 else
