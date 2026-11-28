@@ -48,18 +48,33 @@ if command -v fish >/dev/null 2>&1; then
 fi
 
 if [ "{{ .chezmoi.os }}" = "darwin" ] && command -v dockutil >/dev/null 2>&1; then
+  dock_has_apps=false
+  add_dock_group() {
+    spacer_pending="$dock_has_apps"
+    for app in "$@"; do
+      [ -d "$app" ] || continue
+      if "$spacer_pending"; then
+        dockutil --add '' --type spacer --section apps --no-restart
+        spacer_pending=false
+      fi
+      dockutil --add "$app" --no-restart
+      dock_has_apps=true
+    done
+  }
+
   dockutil --remove all --no-restart
-  dockutil --add /Applications/Ghostty.app --no-restart
-  dockutil --add '' --type spacer --section apps --no-restart
-  dockutil --add /Applications/Notion.app --no-restart
-  dockutil --add /Applications/Obsidian.app --no-restart
-  dockutil --add /Applications/Todoist.app --no-restart
-  dockutil --add /Applications/Slack.app --no-restart
-  dockutil --add "/System/Applications/Passwords.app" --no-restart
-  dockutil --add "/System/Applications/System Settings.app" --no-restart
-  dockutil --add '' --type spacer --section apps --no-restart
-  dockutil --add /Applications/Spotify.app --no-restart
-  dockutil --add "/Applications/Google Chrome.app" --no-restart
-  dockutil --add /Applications/WhatsApp.app --no-restart
-  dockutil --add /Applications/Telegram.app
+  add_dock_group /Applications/Ghostty.app
+  add_dock_group \
+    /Applications/Notion.app \
+    /Applications/Obsidian.app \
+    /Applications/Todoist.app \
+    /Applications/Slack.app \
+    "/System/Applications/Passwords.app" \
+    "/System/Applications/System Settings.app"
+  add_dock_group \
+    /Applications/Spotify.app \
+    "/Applications/Google Chrome.app" \
+    /Applications/WhatsApp.app \
+    /Applications/Telegram.app
+  /usr/bin/killall Dock || true
 fi

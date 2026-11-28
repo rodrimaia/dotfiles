@@ -1,0 +1,41 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+set -eu
+
+# Show the battery percentage in the menu bar.
+defaults write com.apple.controlcenter "NSStatusItem Visible Battery" -bool true
+defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true
+
+# Hide the Dock automatically.
+if [ "$(defaults read com.apple.dock autohide 2>/dev/null || true)" != 1 ]; then
+  defaults write com.apple.dock autohide -bool true
+  if ! /usr/bin/killall Dock 2>/dev/null; then
+    printf '%s\n' 'Dock auto-hide was saved. Run killall Dock in Terminal to activate it.' >&2
+  fi
+fi
+
+# Repeat letters when held, and disable natural scrolling.
+defaults write -g ApplePressAndHoldEnabled -bool false
+defaults write -g KeyRepeat -int 2
+defaults write -g InitialKeyRepeat -int 25
+defaults write -g com.apple.swipescrolldirection -bool false
+
+# Reserve Command-Space for Tinycast by disabling the Spotlight shortcut.
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+  '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>'
+defaults write com.abueammar.tinycast hotkey.togglePalette -string \
+  '{"combo":{"_0":{"carbonModifiers":256,"carbonKeyCode":49}}}'
+
+# Use the native modifier-key preference for the built-in keyboard.
+keyboard_ids="$(/usr/bin/hidutil list | /usr/bin/awk '$4 == 1 && $5 == 6 && $NF == 1 { print $1, $2; exit }')"
+if [ -n "$keyboard_ids" ]; then
+  vendor_id=${keyboard_ids% *}
+  product_id=${keyboard_ids#* }
+  modifier_key="com.apple.keyboard.modifiermapping.$((vendor_id))-$((product_id))-0"
+  mappings="$(defaults -currentHost read -g "$modifier_key" 2>/dev/null || true)"
+  if ! printf '%s\n' "$mappings" | /usr/bin/grep -q 'HIDKeyboardModifierMappingSrc = 30064771129;'; then
+    defaults -currentHost write -g "$modifier_key" -array-add \
+      '<dict><key>HIDKeyboardModifierMappingSrc</key><integer>30064771129</integer><key>HIDKeyboardModifierMappingDst</key><integer>30064771300</integer></dict>'
+  fi
+fi
+{{ end -}}
